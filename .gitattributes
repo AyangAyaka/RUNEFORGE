@@ -1,0 +1,9 @@
+# Normalize text line endings across platforms
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.mp3 binary
+
+# Generated files excluded from GitHub Linguist language stats
+package-lock.json linguist-generated=true

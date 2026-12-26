@@ -3,6 +3,7 @@ import { bgm, BGM_TRACKS, resolveBgmTrack } from '../engine/bgmManager';
 import {
   applyCameraPan,
   clampCamera,
+  computeWorldTileSize,
   getFollowCameraTarget,
   isDragGesture,
   stepCameraFollow,
@@ -152,5 +153,25 @@ describe('Overworld Camera & Drag Helpers', () => {
     expect(isDragGesture(100, 100, 105, 104, 10)).toBe(false);
     expect(isDragGesture(100, 100, 110, 100, 10)).toBe(true);
     expect(isDragGesture(100, 100, 108, 108, 10)).toBe(true);
+  });
+
+  it('scales world tile size responsively to fill every viewport without black bars', () => {
+    const viewports: [number, number][] = [
+      [390, 844],   // mobile portrait
+      [1015, 984],  // split-pane
+      [1366, 768],  // laptop
+      [1920, 1080], // Full HD Chrome
+      [2560, 1440], // QHD
+      [3440, 1440], // ultrawide
+      [1080, 2400], // tall portrait
+    ];
+    for (const [vw, vh] of viewports) {
+      const ts = computeWorldTileSize(vw, vh, 36, 28, 44, 30);
+      expect(ts).toBeGreaterThanOrEqual(44);
+      expect(ts * 36).toBeGreaterThanOrEqual(vw);
+      expect(ts * 28).toBeGreaterThanOrEqual(vh);
+    }
+    // 1920x1080 gives crisp 64px tiles (4x pixel scale) with horizontal & vertical pan room
+    expect(computeWorldTileSize(1920, 1080, 36, 28, 44, 30)).toBe(64);
   });
 });

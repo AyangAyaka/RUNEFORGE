@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { WORLD_HEIGHT, WORLD_NPCS, WORLD_TILES, WORLD_WIDTH } from '../data/worldMap';
+import { computeWorldTileSize } from '../engine/camera';
 import { drawFamiliarSprite, drawHeroSprite, drawNpcSprite, drawWorldTile } from '../engine/pixelSprites';
 import { drawVfxFrame, preloadAllVfx } from '../engine/vfxSprites';
 import { deleteSave, listSaveSlots, validateAndImportSave } from '../engine/saveManager';
@@ -55,11 +56,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     let raf = 0;
     const render = (ms: number) => {
       const t = ms / 1000;
-      const w = (canvas.width = window.innerWidth);
-      const h = (canvas.height = window.innerHeight);
+      const w = (canvas.width = canvas.clientWidth || window.innerWidth);
+      const h = (canvas.height = canvas.clientHeight || window.innerHeight);
       ctx.imageSmoothingEnabled = false;
 
-      const tileSize = 42;
+      const tileSize = computeWorldTileSize(w, h, WORLD_WIDTH, WORLD_HEIGHT, 42, 30);
+      const vfxScale = tileSize / 42;
       const mapW = WORLD_WIDTH * tileSize;
       const mapH = WORLD_HEIGHT * tileSize;
 
@@ -139,7 +141,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         'water-sparkle',
         18.0 * tileSize - camX,
         15.6 * tileSize - camY,
-        0.65,
+        0.65 * vfxScale,
         ms,
         { alpha: 0.78 }
       );
@@ -155,7 +157,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           'fireflies',
           ff.x * tileSize - camX,
           ff.y * tileSize - camY,
-          0.85,
+          0.85 * vfxScale,
           ms + ff.phase,
           { alpha: 0.85 }
         );

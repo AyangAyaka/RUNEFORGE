@@ -77,3 +77,25 @@ export function isDragGesture(
 ): boolean {
   return Math.hypot(curX - startX, curY - startY) >= thresholdPx;
 }
+
+/**
+ * Computes an integer tile pixel size so the world map always fills 100% of
+ * any viewport width & height (no black bars on 1080p/2K/4K/ultrawide) while
+ * maintaining cozy RPG zoom and panning room.
+ */
+export function computeWorldTileSize(
+  viewW: number,
+  viewH: number,
+  worldCols: number,
+  worldRows: number,
+  baseTileSize = 44,
+  maxVisibleCols = 30
+): number {
+  const safeCols = Math.max(1, worldCols);
+  const safeRows = Math.max(1, worldRows);
+  const safeMaxCols = Math.max(1, Math.min(safeCols, maxVisibleCols));
+  const minForWidth = Math.ceil(viewW / safeCols);
+  const minForHeight = Math.ceil(viewH / safeRows);
+  const desiredForZoom = Math.ceil(viewW / safeMaxCols);
+  return Math.max(baseTileSize, minForWidth, minForHeight, desiredForZoom);
+}

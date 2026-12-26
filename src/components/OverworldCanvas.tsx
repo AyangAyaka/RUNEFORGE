@@ -13,6 +13,7 @@ import { audio, StepSurface } from '../engine/audio';
 import {
   applyCameraPan,
   clampCamera,
+  computeWorldTileSize,
   getFollowCameraTarget,
   isDragGesture,
   stepCameraFollow,
@@ -212,7 +213,7 @@ export const OverworldCanvas: React.FC<OverworldCanvasProps> = ({
 
     let raf = 0;
     let lastTime = performance.now();
-    const tileSize = 44;
+    let lastTileSize = 44;
 
     const prependAlignTile = (startTile: Coord, path: Coord[]): Coord[] => {
       if (path.length === 0) return [];
@@ -227,19 +228,31 @@ export const OverworldCanvas: React.FC<OverworldCanvasProps> = ({
       return path;
     };
 
-    const getBounds = () => ({
-      mapW: WORLD_WIDTH * tileSize,
-      mapH: WORLD_HEIGHT * tileSize,
-      viewW: canvas.width || canvas.clientWidth || window.innerWidth,
-      viewH: canvas.height || canvas.clientHeight || window.innerHeight,
-    });
+    const getViewMetrics = () => {
+      const viewW = canvas.clientWidth || window.innerWidth;
+      const viewH = canvas.clientHeight || window.innerHeight;
+      const tileSize = computeWorldTileSize(viewW, viewH, WORLD_WIDTH, WORLD_HEIGHT, 44, 30);
+      return {
+        viewW,
+        viewH,
+        tileSize,
+        bounds: {
+          mapW: WORLD_WIDTH * tileSize,
+          mapH: WORLD_HEIGHT * tileSize,
+          viewW,
+          viewH,
+        },
+      };
+    };
+
+    const getBounds = () => getViewMetrics().bounds;
 
     const handleWorldPointClick = (clientX: number, clientY: number) => {
       if (lockedRef.current) return;
       const rect = canvas.getBoundingClientRect();
       const sx = clientX - rect.left;
       const sy = clientY - rect.top;
-      const bounds = getBounds();
+      const { tileSize, bounds } = getViewMetrics();
       if (!camRef.current.initialized) {
         const init = getFollowCameraTarget(posRef.current.x, posRef.current.y, tileSize, bounds);
         camRef.current.x = init.x;
@@ -486,6 +499,14 @@ export const OverworldCanvas: React.FC<OverworldCanvasProps> = ({
 
       const w = (canvas.width = canvas.clientWidth || window.innerWidth);
       const h = (canvas.height = canvas.clientHeight || window.innerHeight);
+      const tileSize = computeWorldTileSize(w, h, WORLD_WIDTH, WORLD_HEIGHT, 44, 30);
+      const vfxScale = tileSize / 44;
+      if (camRef.current.initialized && tileSize !== lastTileSize) {
+        const ratio = tileSize / lastTileSize;
+        camRef.current.x *= ratio;
+        camRef.current.y *= ratio;
+      }
+      lastTileSize = tileSize;
       ctx.imageSmoothingEnabled = false;
 
       // Movement logic (Keyboard direct movement OR A* path-following)
@@ -749,7 +770,7 @@ export const OverworldCanvas: React.FC<OverworldCanvasProps> = ({
         const sx = ws.x * tileSize - camX;
         const sy = ws.y * tileSize - camY;
         if (sx >= -96 && sx <= w + 96 && sy >= -96 && sy <= h + 96) {
-          drawVfxFrame(ctx, 'water-sparkle', sx, sy, 0.65, now + ws.phase, { alpha: 0.78 });
+          drawVfxFrame(ctx, 'water-sparkle', sx, sy, 0.65 * vfxScale, now + ws.phase, { alpha: 0.78 });
         }
       }
 
@@ -869,7 +890,7 @@ export const OverworldCanvas: React.FC<OverworldCanvasProps> = ({
         const sx = ff.x * tileSize - camX;
         const sy = ff.y * tileSize - camY;
         if (sx >= -96 && sx <= w + 96 && sy >= -96 && sy <= h + 96) {
-          drawVfxFrame(ctx, 'fireflies', sx, sy, 0.85, now + ff.phase, { alpha: 0.85 });
+          drawVfxFrame(ctx, 'fireflies', sx, sy, 0.85 * vfxScale, now + ff.phase, { alpha: 0.85 });
         }
       }
 
@@ -882,7 +903,7 @@ export const OverworldCanvas: React.FC<OverworldCanvasProps> = ({
           x: wx * tileSize - camX,
           y: wy * tileSize - camY,
         }),
-        1
+        vfxScale
       );
 
       // Pulsing golden waypoint beacon & directional arrow during tutorial
@@ -892,7 +913,7 @@ export const OverworldCanvas: React.FC<OverworldCanvasProps> = ({
         const wpy = (wp.y + 0.7) * tileSize - camY;
         const pulse = Math.sin(t * 5) * 0.5 + 0.5;
         ctx.save();
-        const beaconDrawn = drawVfxFrame(ctx, 'waypoint-gold', wpx, wpy + 8, 0.95, now);
+        const beaconDrawn = drawVfxFrame(ctx, 'waypoint-gold', wpx, wpy + 8 * vfxScale, 0.95 * vfxScale, now);
         if (!beaconDrawn) {
           ctx.strokeStyle = `rgba(245, 207, 116, ${0.5 + pulse * 0.45})`;
           ctx.lineWidth = 3;

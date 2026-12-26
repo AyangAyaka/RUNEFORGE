@@ -152,7 +152,7 @@ RUNEFORGE/
 ## Teknologi yang Digunakan
 
 - **React 18** & **TypeScript 5.7**
-- **Vite 6** (dev server & bundler)
+- **Vite 8** (dev server & bundler)
 - **HTML5 Canvas 2D** (render *pixel-art* tajam dengan `imageSmoothingEnabled = false`)
 - **Web Audio API** & **HTML5 Audio** (SFX prosedural terkompresi + BGM *crossfade*)
 - **Lucide React** (ikon pendukung UI)

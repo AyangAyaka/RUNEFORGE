@@ -41,6 +41,11 @@ export const RpgHud: React.FC<RpgHudProps> = ({
   ).length;
   const activeQuest = getQuestById(save.activeQuestId);
   const zoneName = getZoneName(save.playerPos.x, save.playerPos.y);
+  const needsAldricIntro =
+    activeQuest.id === 'q1_langkah' &&
+    !save.questProgress['q1_langkah']?.completed &&
+    !save.onboarding.talkedNpcIds.includes('aldric') &&
+    !save.onboarding.seenBriefingIds.includes('q1_langkah');
 
   useEffect(() => {
     const c = portraitRef.current;
@@ -130,21 +135,57 @@ export const RpgHud: React.FC<RpgHudProps> = ({
         </div>
         <div style={{ fontSize: 12, fontWeight: 800, color: '#d4b26a', display: 'flex', alignItems: 'center', gap: 5 }}>
           <GuiIcon name="papyrus" size={16} />
-          <span className="font-display" style={{ fontSize: 11.5 }}>Quest Aktif</span>
+          <span className="font-display" style={{ fontSize: 11.5 }}>
+            {needsAldricIntro ? 'Misi Pembuka' : 'Quest Aktif'}
+          </span>
         </div>
-        <div className="font-display" style={{ fontSize: 12.5, fontWeight: 700, color: '#ece4d3', marginTop: 2 }}>
-          {activeQuest.order}. {activeQuest.title}
-        </div>
-        <div style={{ fontSize: 12.5, color: '#c4bdb0', marginTop: 2, lineHeight: 1.35 }}>
-          {activeQuest.objectiveSummary}
-        </div>
-        <button
-          className="rpg-btn rpg-btn-emerald rpg-btn-sm"
-          style={{ width: '100%', marginTop: 7 }}
-          onClick={() => onLaunchQuest(activeQuest.id)}
-        >
-          <Play size={13} /> Buka Arena Koding
-        </button>
+        {needsAldricIntro ? (
+          <>
+            <div className="font-display" style={{ fontSize: 12.5, fontWeight: 700, color: '#ece4d3', marginTop: 2 }}>
+              Temui Archmage Aldric
+            </div>
+            <div style={{ fontSize: 12.5, color: '#c4bdb0', marginTop: 2, lineHeight: 1.35 }}>
+              Ikuti panah emas ke utara (Halaman Akademi) lalu klik Aldric atau tekan [E] untuk menerima ujian pertamamu.
+            </div>
+            <div
+              className="font-display"
+              style={{
+                width: '100%',
+                marginTop: 7,
+                padding: '5px 8px',
+                borderRadius: 3,
+                border: '1px solid rgba(212, 178, 106, 0.5)',
+                background: 'rgba(117, 90, 42, 0.25)',
+                color: '#f0cf7b',
+                fontSize: 10.5,
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 5,
+                textAlign: 'center',
+              }}
+            >
+              <MapPin size={12} /> Menunggu arahan Archmage Aldric
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="font-display" style={{ fontSize: 12.5, fontWeight: 700, color: '#ece4d3', marginTop: 2 }}>
+              {activeQuest.order}. {activeQuest.title}
+            </div>
+            <div style={{ fontSize: 12.5, color: '#c4bdb0', marginTop: 2, lineHeight: 1.35 }}>
+              {activeQuest.objectiveSummary}
+            </div>
+            <button
+              className="rpg-btn rpg-btn-emerald rpg-btn-sm"
+              style={{ width: '100%', marginTop: 7 }}
+              onClick={() => onLaunchQuest(activeQuest.id)}
+            >
+              <Play size={13} /> Buka Arena Koding
+            </button>
+          </>
+        )}
       </div>
 
       {/* Bottom Action Bar */}

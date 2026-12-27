@@ -75,6 +75,7 @@ export function App() {
       setSave((prev) => {
         if (!prev) return prev;
         let next = updater(prev);
+        if (next === prev) return prev;
         if (checkAch) {
           const newlyUnlocked = evaluateNewAchievements(next);
           if (newlyUnlocked.length > 0) {
@@ -297,10 +298,23 @@ export function App() {
     []
   );
 
-  const handleInteractNpc = useCallback((npc: NpcDef) => {
-    audio.playDialogueBlip(npc.id);
-    setActiveNpc(npc);
-  }, []);
+  const handleInteractNpc = useCallback(
+    (npc: NpcDef) => {
+      audio.playDialogueBlip(npc.id);
+      setActiveNpc(npc);
+      commitSave((s) => {
+        if (s.onboarding.talkedNpcIds.includes(npc.id)) return s;
+        return {
+          ...s,
+          onboarding: {
+            ...s.onboarding,
+            talkedNpcIds: [...s.onboarding.talkedNpcIds, npc.id],
+          },
+        };
+      }, false);
+    },
+    [commitSave]
+  );
 
   const handleReadSign = useCallback(
     (text: string) => {
@@ -809,12 +823,13 @@ export function App() {
 
       <ToastLayer
         toasts={toasts}
+        placement="top-right"
         topOffset={
-          screen === 'world' &&
-          save &&
-          (save.onboarding.tutorialStep === 'move' || save.onboarding.tutorialStep === 'talk_aldric')
-            ? 92
-            : 14
+          screen === 'world' && !activeModal && !grimoireOpen && !epilogueOpen
+            ? 216
+            : screen === 'title'
+            ? 64
+            : 16
         }
         onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />

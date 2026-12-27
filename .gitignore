@@ -10,6 +10,7 @@ coverage/
 *.local
 .env
 .env.*
+runeforge-*.json
 
 # Logs & caches
 *.log

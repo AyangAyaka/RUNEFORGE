@@ -6,30 +6,45 @@ import { GuiIcon } from './RpgUi';
 interface ToastLayerProps {
   toasts: ToastMessage[];
   topOffset?: number;
+  placement?: 'top-right' | 'top-center';
   onDismiss: (id: string) => void;
 }
 
 export const ToastLayer: React.FC<ToastLayerProps> = ({
   toasts,
   topOffset = 14,
+  placement = 'top-right',
   onDismiss,
 }) => {
   if (toasts.length === 0) return null;
+
+  const posStyle: React.CSSProperties =
+    placement === 'top-center'
+      ? {
+          top: topOffset,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          alignItems: 'center',
+          maxWidth: 380,
+          width: 'calc(100vw - 32px)',
+        }
+      : {
+          top: topOffset,
+          right: 14,
+          alignItems: 'flex-end',
+          maxWidth: 290,
+          width: 'min(290px, calc(100vw - 28px))',
+        };
 
   return (
     <div
       style={{
         position: 'fixed',
-        top: topOffset,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        ...posStyle,
         zIndex: 100,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
         gap: 8,
-        maxWidth: 380,
-        width: 'calc(100vw - 32px)',
         pointerEvents: 'none',
       }}
     >
@@ -51,6 +66,7 @@ export const ToastLayer: React.FC<ToastLayerProps> = ({
             style={{
               pointerEvents: 'auto',
               cursor: 'pointer',
+              width: '100%',
               padding: '8px 12px',
               display: 'flex',
               alignItems: 'flex-start',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Lock, MapPin, Play } from 'lucide-react';
 import { getQuestById, isQuestUnlocked, MAIN_QUESTS } from '../data/quests';
 import { CHAPTER_PILLARS } from '../data/story';
@@ -23,6 +23,24 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({
   const completedMain = getCompletedMainQuestCount(save);
   const recoveryPct = Math.min(100, Math.round((completedMain / MAIN_QUESTS.length) * 100));
   const sandboxQuest = getQuestById('q_sandbox');
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+
+  const checkScrollHint = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    setHasMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 12);
+  }, []);
+
+  useEffect(() => {
+    checkScrollHint();
+    const raf = requestAnimationFrame(checkScrollHint);
+    window.addEventListener('resize', checkScrollHint);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', checkScrollHint);
+    };
+  }, [checkScrollHint, save.questProgress]);
 
   const renderQuestCard = (q: QuestDefinition) => {
     const unlocked = isQuestUnlocked(q, save.questProgress);
@@ -167,7 +185,13 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({
         </div>
 
         {/* Grouped 4-Pillar Quest List */}
-        <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, paddingRight: 4 }}>
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div
+            ref={listRef}
+            onScroll={checkScrollHint}
+            className="rpg-scroll"
+            style={{ overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 14, paddingRight: 6, paddingBottom: 14 }}
+          >
           {CHAPTER_PILLARS.map((pillar) => {
             const doneCount = pillar.questIds.filter((id) => save.questProgress[id]?.completed).length;
             return (
@@ -227,6 +251,45 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({
               </div>
             </div>
           </div>
+          </div>
+
+          {hasMoreBelow && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 10,
+                bottom: 0,
+                height: 62,
+                background: 'linear-gradient(180deg, rgba(14,16,22,0) 0%, rgba(11,12,17,0.92) 78%, rgba(11,12,17,0.98) 100%)',
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'center',
+                paddingBottom: 6,
+                pointerEvents: 'none',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => listRef.current?.scrollBy({ top: 240, behavior: 'smooth' })}
+                className="font-display"
+                style={{
+                  pointerEvents: 'auto',
+                  cursor: 'pointer',
+                  padding: '4px 12px',
+                  borderRadius: 999,
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  color: '#f0cf7b',
+                  background: 'rgba(20, 22, 30, 0.94)',
+                  border: '1px solid rgba(179, 142, 70, 0.65)',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.65)',
+                }}
+              >
+                ↓ Gulir ke bawah untuk Pilar lainnya
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

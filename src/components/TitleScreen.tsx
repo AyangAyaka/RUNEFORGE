@@ -274,17 +274,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <RpgDivider width={300} style={{ marginTop: 10 }} />
           <p
             style={{
-              maxWidth: 540,
-              marginTop: 10,
-              color: '#e6dfd0',
-              fontSize: 14,
+              maxWidth: 560,
+              marginTop: 12,
+              padding: '10px 18px',
+              borderRadius: 4,
+              background: 'rgba(11, 12, 18, 0.78)',
+              border: '1px solid rgba(179, 142, 70, 0.36)',
+              boxShadow: '0 6px 20px rgba(0, 0, 0, 0.58)',
+              backdropFilter: 'blur(3px)',
+              color: '#f1eadc',
+              fontSize: 14.5,
               lineHeight: 1.55,
-              textShadow: '0 2px 6px rgba(0,0,0,0.9)',
+              textShadow: '0 1px 4px rgba(0,0,0,0.85)',
             }}
           >
             Jelajahi Desa Akademi, kustomisasi penyihir & Familiar-mu, lalu kendalikan sihir logika dari{' '}
-            <strong style={{ color: '#d4b26a' }}>Rune-Block</strong> hingga{' '}
-            <strong style={{ color: '#8cb4c9' }}>Python</strong> sungguhan!
+            <strong style={{ color: '#e6c57a' }}>Rune-Block</strong> hingga{' '}
+            <strong style={{ color: '#9ec5da' }}>Python</strong> sungguhan!
           </p>
         </div>
 
@@ -345,7 +351,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           />
         </div>
 
-        <div style={{ marginTop: 18, fontSize: 12, color: '#a8a29e', textShadow: '0 1px 4px #000' }}>
+        <div
+          style={{
+            marginTop: 18,
+            fontSize: 12,
+            color: '#cfc7b8',
+            background: 'rgba(11, 12, 18, 0.72)',
+            padding: '4px 12px',
+            borderRadius: 3,
+            border: '1px solid rgba(179, 142, 70, 0.22)',
+            textShadow: '0 1px 4px #000',
+          }}
+        >
           Chapter 1: Desa Akademi & Hutan Rune • Progres tersimpan otomatis di browser
         </div>
       </div>

@@ -144,26 +144,32 @@ export const PythonCodeEditor: React.FC<PythonCodeEditorProps> = ({
 
       {/* Quick-insert pills (great QoL for beginners!) */}
       {!readOnly && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, flexShrink: 0 }}>
-          {QUICK_SNIPPETS.map((sn) => (
-            <button
-              key={sn}
-              type="button"
-              onClick={() => insertSnippet(sn)}
-              className="font-code"
-              style={{
-                padding: '3px 7px',
-                borderRadius: 3,
-                fontSize: 11,
-                cursor: 'pointer',
-                background: '#181c26',
-                border: '1px solid rgba(140,180,201,0.35)',
-                color: '#9cbcc9',
-              }}
-            >
-              +{sn.trim()}
-            </button>
-          ))}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flexShrink: 0 }}>
+          <div style={{ fontSize: 11, color: '#9e978b', lineHeight: 1.35 }}>
+            Sintaks <span className="font-code" style={{ color: '#e0d8c8' }}>for / while / if / def / print()</span> = Python asli •{' '}
+            <span className="font-code" style={{ color: '#8cb4c9' }}>maju() / ambil() / sensor</span> = API Familiar RUNEFORGE
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+            {QUICK_SNIPPETS.map((sn) => (
+              <button
+                key={sn}
+                type="button"
+                onClick={() => insertSnippet(sn)}
+                className="font-code"
+                style={{
+                  padding: '3px 7px',
+                  borderRadius: 3,
+                  fontSize: 11,
+                  cursor: 'pointer',
+                  background: '#181c26',
+                  border: '1px solid rgba(140,180,201,0.35)',
+                  color: '#9cbcc9',
+                }}
+              >
+                +{sn.trim()}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

@@ -53,6 +53,51 @@ export function getLevelFromXp(xp: number): {
   };
 }
 
+export const STAR3_BONUS_XP = 25;
+export const STAR3_BONUS_GOLD = 20;
+
+export interface QuestRewardBreakdown {
+  baseXp: number;
+  baseGold: number;
+  starBonusXp: number;
+  starBonusGold: number;
+  totalXp: number;
+  totalGold: number;
+  isReplay: boolean;
+}
+
+export function calculateQuestRewards(
+  rawBaseXp: number,
+  rawBaseGold: number,
+  stars: number,
+  isReplay: boolean
+): QuestRewardBreakdown {
+  if (isReplay) {
+    const baseXp = Math.round(rawBaseXp * 0.25);
+    const baseGold = Math.round(rawBaseGold * 0.25);
+    return {
+      baseXp,
+      baseGold,
+      starBonusXp: 0,
+      starBonusGold: 0,
+      totalXp: baseXp,
+      totalGold: baseGold,
+      isReplay: true,
+    };
+  }
+  const starBonusXp = stars === 3 ? STAR3_BONUS_XP : 0;
+  const starBonusGold = stars === 3 ? STAR3_BONUS_GOLD : 0;
+  return {
+    baseXp: rawBaseXp,
+    baseGold: rawBaseGold,
+    starBonusXp,
+    starBonusGold,
+    totalXp: rawBaseXp + starBonusXp,
+    totalGold: rawBaseGold + starBonusGold,
+    isReplay: false,
+  };
+}
+
 export function calculateStars(
   effectiveLines: number,
   parLines: number,

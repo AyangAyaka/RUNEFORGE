@@ -296,6 +296,7 @@ export interface OnboardingState {
   tutorialStep: TutorialStep;
   arenaTutorialDone: boolean;
   seenBriefingIds: string[];
+  talkedNpcIds: NpcId[];
   chapter1EpilogueSeen: boolean;
 }
 

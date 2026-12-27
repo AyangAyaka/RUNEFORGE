@@ -100,6 +100,7 @@ const LS_MASTER_MUTED = 'runeforge_muted';
 class BgmManager {
   private currentTrackId: BgmTrackId | null = null;
   private activeAudio: HTMLAudioElement | null = null;
+  private audioCache: Partial<Record<BgmTrackId, HTMLAudioElement>> = {};
   private activeFade = 1;
   private fadingOut: { audio: HTMLAudioElement; trackId: BgmTrackId; fade: number }[] = [];
   private fadeTimer: ReturnType<typeof setInterval> | null = null;
@@ -204,11 +205,16 @@ class BgmManager {
       this.ensureFadeLoop();
       return;
     }
+    if (!this.unlocked) {
+      this.ensureUnlockListener();
+      return;
+    }
     if (this.activeAudio.paused) {
       const p = this.activeAudio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
           // Autoplay policy will retry on next gesture
+          this.unlocked = false;
           this.ensureUnlockListener();
         });
       }
@@ -230,6 +236,7 @@ class BgmManager {
 
     // Move previous active track into fading-out queue
     if (this.activeAudio && this.currentTrackId) {
+      this.fadingOut = this.fadingOut.filter((item) => item.trackId !== this.currentTrackId);
       this.fadingOut.push({
         audio: this.activeAudio,
         trackId: this.currentTrackId,
@@ -237,18 +244,31 @@ class BgmManager {
       });
     }
 
-    this.currentTrackId = id;
-    const nextAudio = new Audio(BGM_TRACKS[id].src);
-    nextAudio.loop = true;
-    nextAudio.preload = 'auto';
-    nextAudio.volume = 0;
-    this.activeAudio = nextAudio;
-    this.activeFade = 0;
+    // Remove target track from fadingOut if switching back before fade finished
+    const existingFadeIdx = this.fadingOut.findIndex((item) => item.trackId === id);
+    let initialFade = 0;
+    if (existingFadeIdx !== -1) {
+      initialFade = this.fadingOut[existingFadeIdx].fade;
+      this.fadingOut.splice(existingFadeIdx, 1);
+    }
 
-    if (!this.masterMuted && this.bgmEnabled) {
+    this.currentTrackId = id;
+    let nextAudio = this.audioCache[id];
+    if (!nextAudio) {
+      nextAudio = new Audio(BGM_TRACKS[id].src);
+      nextAudio.loop = true;
+      nextAudio.preload = 'none';
+      nextAudio.volume = 0;
+      this.audioCache[id] = nextAudio;
+    }
+    this.activeAudio = nextAudio;
+    this.activeFade = initialFade;
+
+    if (!this.masterMuted && this.bgmEnabled && this.unlocked) {
       const p = nextAudio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
+          this.unlocked = false;
           this.ensureUnlockListener();
         });
       }

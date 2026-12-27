@@ -3,6 +3,7 @@ import { DEFAULT_SPAWN } from '../data/worldMap';
 import {
   CharacterAppearance,
   FamiliarId,
+  NpcId,
   OnboardingState,
   PlayerPreset,
   SaveData,
@@ -58,6 +59,7 @@ export function createNewSave(params: {
       tutorialStep: 'welcome',
       arenaTutorialDone: false,
       seenBriefingIds: [],
+      talkedNpcIds: [],
       chapter1EpilogueSeen: false,
     },
     settings: {
@@ -87,6 +89,7 @@ export function normalizeSave(raw: SaveData): SaveData {
         tutorialStep: 'done',
         arenaTutorialDone: true,
         seenBriefingIds: Object.keys(raw.questProgress ?? {}),
+        talkedNpcIds: ['aldric'],
         chapter1EpilogueSeen: Boolean(raw.questProgress?.['q8_boss']?.completed),
       }
     : {
@@ -94,10 +97,13 @@ export function normalizeSave(raw: SaveData): SaveData {
         tutorialStep: 'welcome',
         arenaTutorialDone: false,
         seenBriefingIds: [],
+        talkedNpcIds: [],
         chapter1EpilogueSeen: false,
       };
 
   const existing = raw.onboarding;
+  const fallbackTalked: NpcId[] =
+    hasProgress || existing?.tutorialStep === 'done' ? ['aldric'] : [];
   return {
     ...raw,
     onboarding: existing
@@ -108,6 +114,9 @@ export function normalizeSave(raw: SaveData): SaveData {
           seenBriefingIds: Array.isArray(existing.seenBriefingIds)
             ? existing.seenBriefingIds
             : legacyDefault.seenBriefingIds,
+          talkedNpcIds: Array.isArray(existing.talkedNpcIds)
+            ? existing.talkedNpcIds
+            : fallbackTalked,
           chapter1EpilogueSeen: Boolean(existing.chapter1EpilogueSeen),
         }
       : legacyDefault,

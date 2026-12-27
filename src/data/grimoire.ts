@@ -30,7 +30,7 @@ maju()`,
     codeExample: `for i in range(5):
   maju()
   ambil()`,
-    tip: 'Menggunakan loop sangat membantu mengejar Target 3★ karena jumlah baris kode menjadi jauh lebih ringkas!',
+    tip: 'Menggunakan loop sangat membantu mengejar Target 3★! Catatan: Arena membatasi satu range() maksimal 50 langkah agar Familiar tidak pusing.',
   },
   {
     id: 'g_while_loop',
@@ -77,6 +77,7 @@ else:
     explanation: [
       'Contoh: terkumpul = 0 membuat kotak bernama "terkumpul" yang menyimpan angka 0.',
       'Kamu bisa menambah nilainya dengan "terkumpul += 1" lalu mengeceknya memakai "if terkumpul >= 3:".',
+      'Aturan Python asli: variabel wajib dibuat dulu (mis. x = 0) sebelum dipakai atau diubah dengan x += 1, kalau tidak akan muncul NameError!',
     ],
     codeExample: `terkumpul = 0
 for i in range(3):
@@ -111,8 +112,10 @@ for i in range(4):
     title: 'Daftar Perintah Familiar',
     category: 'perintah',
     badge: 'API Aksi',
-    summary: 'Semua aksi yang bisa dilakukan Familiar di dalam Arena Rune.',
+    summary: 'Semua aksi API khusus game RUNEFORGE yang bisa dilakukan Familiar di dalam Arena Rune.',
     explanation: [
+      'Penting: sintaks seperti for, while, if/elif/else, def, range(), len(), dan print() adalah Python asli. Sementara maju(), ambil(), serang(), dan kawan-kawan adalah API khusus game RUNEFORGE (seperti library di dunia nyata) untuk menggerakkan Familiar.',
+      'Catatan: cetak() adalah alias ramah Bahasa Indonesia dari print() di Python sungguhan — keduanya bisa dipakai!',
       'maju() — melangkah 1 petak ke arah yang sedang dihadapi Familiar.',
       'belok_kiri() — berputar 90° berlawanan arah jarum jam (tetap di petak yang sama).',
       'belok_kanan() — berputar 90° searah jarum jam.',
@@ -134,8 +137,9 @@ cetak("Siap!")`,
     title: 'Daftar Sensor Familiar',
     category: 'sensor',
     badge: 'API Sensor',
-    summary: 'Indera ajaib Familiar untuk memeriksa sekitar (menghasilkan True / False).',
+    summary: 'Fungsi sensor API RUNEFORGE untuk memeriksa sekitar (mengembalikan True / False atau angka).',
     explanation: [
+      'Sama seperti perintah aksi, sensor di bawah adalah fungsi bantuan khusus game RUNEFORGE yang mengembalikan tipe data Python asli (bool True/False atau int untuk jumlah_kristal()).',
       'ada_tembok() — bernilai True jika 1 petak di depan ada tembok, air, atau gerbang tertutup.',
       'ada_kristal() — bernilai True jika di petak Familiar saat ini ada kristal.',
       'ada_musuh() — bernilai True jika 1 petak di depan ada Slime yang masih hidup.',

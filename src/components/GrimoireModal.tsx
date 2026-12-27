@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Copy } from 'lucide-react';
 import { GRIMOIRE_ENTRIES } from '../data/grimoire';
 import { SaveData } from '../types/game';
@@ -19,11 +19,31 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
 }) => {
   const [selectedId, setSelectedId] = useState(GRIMOIRE_ENTRIES[0].id);
   const entry = GRIMOIRE_ENTRIES.find((e) => e.id === selectedId) ?? GRIMOIRE_ENTRIES[0];
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+
+  const checkScrollHint = useCallback(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    setHasMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 12);
+  }, []);
 
   useEffect(() => {
     onMarkRead(GRIMOIRE_ENTRIES[0].id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+    const raf = requestAnimationFrame(checkScrollHint);
+    window.addEventListener('resize', checkScrollHint);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', checkScrollHint);
+    };
+  }, [selectedId, checkScrollHint]);
 
   const handleSelect = (id: string) => {
     setSelectedId(id);
@@ -74,6 +94,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
         <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: '250px 1fr' }}>
           {/* Sidebar TOC */}
           <div
+            className="rpg-scroll"
             style={{
               borderRight: '1.5px solid rgba(212,166,74,0.3)',
               padding: 12,
@@ -113,7 +134,13 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
           </div>
 
           {/* Parchment Page Content */}
-          <div style={{ padding: 20, overflowY: 'auto' }}>
+          <div style={{ position: 'relative', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+            <div
+              ref={contentRef}
+              onScroll={checkScrollHint}
+              className="rpg-scroll"
+              style={{ flex: 1, padding: 20, paddingBottom: 34, overflowY: 'auto' }}
+            >
             <div className="rpg-parchment" style={{ padding: 22 }}>
               <span
                 style={{
@@ -172,6 +199,46 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                 <strong>💡 Tips Penyihir:</strong> {entry.tip}
               </div>
             </div>
+            </div>
+
+            {hasMoreBelow && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 10,
+                  bottom: 0,
+                  height: 62,
+                  background:
+                    'linear-gradient(180deg, rgba(14,16,22,0) 0%, rgba(11,12,17,0.92) 78%, rgba(11,12,17,0.98) 100%)',
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
+                  paddingBottom: 8,
+                  pointerEvents: 'none',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => contentRef.current?.scrollBy({ top: 220, behavior: 'smooth' })}
+                  className="font-display"
+                  style={{
+                    pointerEvents: 'auto',
+                    cursor: 'pointer',
+                    padding: '4px 12px',
+                    borderRadius: 999,
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    color: '#f0cf7b',
+                    background: 'rgba(20, 22, 30, 0.94)',
+                    border: '1px solid rgba(179, 142, 70, 0.65)',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.65)',
+                  }}
+                >
+                  ↓ Gulir ke bawah untuk contoh kode & tips
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

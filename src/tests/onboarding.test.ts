@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAIN_QUESTS } from '../data/quests';
 import { CHAPTER_PILLARS, getPrologueScenes } from '../data/story';
+import { calculateQuestRewards } from '../engine/progression';
 import { createNewSave, normalizeSave } from '../engine/saveManager';
 import { SaveData } from '../types/game';
 
@@ -24,6 +25,7 @@ describe('Prologue, Onboarding & 4-Pillar Story Roadmap', () => {
       expect(save.onboarding.tutorialStep).toBe('welcome');
       expect(save.onboarding.arenaTutorialDone).toBe(false);
       expect(save.onboarding.seenBriefingIds).toEqual([]);
+      expect(save.onboarding.talkedNpcIds).toEqual([]);
       expect(save.onboarding.chapter1EpilogueSeen).toBe(false);
     }
   });
@@ -49,6 +51,7 @@ describe('Prologue, Onboarding & 4-Pillar Story Roadmap', () => {
     const migratedNew = normalizeSave(legacyNew as SaveData);
     expect(migratedNew.onboarding.prologueSeen).toBe(false);
     expect(migratedNew.onboarding.tutorialStep).toBe('welcome');
+    expect(migratedNew.onboarding.talkedNpcIds).toEqual([]);
 
     // Legacy save with progress -> skip forced onboarding
     const legacyMid = {
@@ -69,6 +72,42 @@ describe('Prologue, Onboarding & 4-Pillar Story Roadmap', () => {
     expect(migratedMid.onboarding.tutorialStep).toBe('done');
     expect(migratedMid.onboarding.arenaTutorialDone).toBe(true);
     expect(migratedMid.onboarding.seenBriefingIds).toContain('q1_langkah');
+    expect(migratedMid.onboarding.talkedNpcIds).toContain('aldric');
+  });
+
+  it('computes transparent quest reward breakdown for 3-star, 2-star, and replay clears', () => {
+    const threeStar = calculateQuestRewards(60, 40, 3, false);
+    expect(threeStar).toEqual({
+      baseXp: 60,
+      baseGold: 40,
+      starBonusXp: 25,
+      starBonusGold: 20,
+      totalXp: 85,
+      totalGold: 60,
+      isReplay: false,
+    });
+
+    const twoStar = calculateQuestRewards(60, 40, 2, false);
+    expect(twoStar).toEqual({
+      baseXp: 60,
+      baseGold: 40,
+      starBonusXp: 0,
+      starBonusGold: 0,
+      totalXp: 60,
+      totalGold: 40,
+      isReplay: false,
+    });
+
+    const replay = calculateQuestRewards(60, 40, 3, true);
+    expect(replay).toEqual({
+      baseXp: 15,
+      baseGold: 10,
+      starBonusXp: 0,
+      starBonusGold: 0,
+      totalXp: 15,
+      totalGold: 10,
+      isReplay: true,
+    });
   });
 
   it('generates 4 non-empty prologue scenes personalized with player and Familiar names', () => {

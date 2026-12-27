@@ -148,10 +148,10 @@ export const ShopWardrobeModal: React.FC<ShopWardrobeModalProps> = ({
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 6,
-                      opacity: owned || meetsLevel ? 1 : 0.72,
+                      opacity: owned || meetsLevel ? 1 : 0.94,
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
                       <RpgSmallSlot size={38}>
                         <span
                           style={{
@@ -163,18 +163,31 @@ export const ShopWardrobeModal: React.FC<ShopWardrobeModalProps> = ({
                           }}
                         />
                       </RpgSmallSlot>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         {item.minLevel > 1 && (
                           <span
                             className="rpg-badge"
                             style={{
-                              fontSize: 9.5,
-                              color: meetsLevel ? '#7eb38a' : '#c96f6f',
-                              borderColor: meetsLevel ? 'rgba(126,179,138,0.45)' : 'rgba(201,111,111,0.45)',
-                              background: meetsLevel ? 'rgba(62,107,76,0.18)' : 'rgba(120,48,48,0.22)',
+                              fontSize: 10,
+                              color: meetsLevel ? '#b7ecc2' : '#ffd0d0',
+                              borderColor: meetsLevel ? 'rgba(138,199,152,0.72)' : 'rgba(232,138,138,0.8)',
+                              background: meetsLevel ? 'rgba(34,78,50,0.9)' : 'rgba(112,34,38,0.92)',
                             }}
                           >
-                            {!meetsLevel && <Lock size={9} />} Lv.{item.minLevel}+
+                            {!meetsLevel && <Lock size={10} />} Lv.{item.minLevel}+
+                          </span>
+                        )}
+                        {item.price === 0 && (
+                          <span
+                            className="rpg-badge"
+                            style={{
+                              fontSize: 9.5,
+                              color: '#cce5f2',
+                              borderColor: 'rgba(140,180,201,0.62)',
+                              background: 'rgba(34,62,78,0.88)',
+                            }}
+                          >
+                            BAWAAN
                           </span>
                         )}
                         <span className="rpg-badge" style={{ fontSize: 10, textTransform: 'uppercase' }}>
@@ -183,7 +196,14 @@ export const ShopWardrobeModal: React.FC<ShopWardrobeModalProps> = ({
                       </div>
                     </div>
                     <strong className="font-display" style={{ fontSize: 13, color: '#ece4d3' }}>{item.name}</strong>
-                    <div style={{ fontSize: 13, color: '#b8b0a1', lineHeight: 1.4, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: owned || meetsLevel ? '#b8b0a1' : '#9c9486',
+                        lineHeight: 1.4,
+                        flex: 1,
+                      }}
+                    >
                       {item.description}
                     </div>
 
@@ -205,9 +225,13 @@ export const ShopWardrobeModal: React.FC<ShopWardrobeModalProps> = ({
                       <button
                         className="rpg-btn rpg-btn-sm"
                         disabled
-                        style={{ fontSize: 11 }}
+                        style={{
+                          fontSize: 11,
+                          opacity: 0.85,
+                          color: '#e5dac7',
+                        }}
                       >
-                        <GuiIcon name="key" size={14} dimmed /> Butuh Lv.{item.minLevel} ({item.price}G)
+                        <Lock size={12} color="#ffb3b3" /> Butuh Lv.{item.minLevel} ({item.price}G)
                       </button>
                     ) : (
                       <button
